@@ -7,6 +7,7 @@ import type { ShelvedBook } from '../domain/bookshelf';
 import { bookFromWork } from '../domain/bookshelfFile';
 import { isDailyLimit } from '../domain/dailyLimit';
 import { editionLine } from '../domain/editionLabels';
+import { keepFocus } from './keepFocus';
 
 /** 한 번에 펴는 결과 수. 「더 보기」는 이미 받은 것을 펼 뿐 서버를 다시 부르지 않습니다. */
 const PAGE = 5;
@@ -191,7 +192,8 @@ function Hit({
         <h3 className="addbook__name">{work.title}</h3>
         <p className="addbook__meta">{[work.author, work.publisher].filter(Boolean).join(' · ')}</p>
         {editions && <p className="addbook__meta">{editions}</p>}
-        <div className="addbook__act">
+        {/* 늘 있는 자리라야 「꽂았습니다」로 바뀐 것을 화면을 읽어 주는 쪽이 알립니다. */}
+        <div className="addbook__act" role="status">
           {shelved === undefined ? (
             <button type="button" className="chip" onClick={onAdd} aria-label={`「${work.title}」 책장에 꽂기`}>
               책장에 꽂기
@@ -199,7 +201,12 @@ function Hit({
           ) : justAdded.has(shelved.id) ? (
             <>
               <span className="state state--held">{shelved.readOn.slice(0, 4)}년 선반에 꽂았습니다</span>
-              <button type="button" className="link-button" onClick={() => onUndo(shelved)}>
+              <button
+                ref={keepFocus}
+                type="button"
+                className="link-button"
+                onClick={() => onUndo(shelved)}
+              >
                 되돌리기
               </button>
             </>

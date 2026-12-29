@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EMPTY_BOOKSHELF } from '../domain/bookshelf';
 import type { Bookshelf } from '../domain/bookshelf';
-import { editBookshelf, loadBookshelf } from '../domain/bookshelfStorage';
+import { BOOKSHELF_KEY, editBookshelf, loadBookshelf } from '../domain/bookshelfStorage';
 import type { BookshelfState } from '../domain/bookshelfStorage';
 
 /**
@@ -20,6 +20,23 @@ export function useBookshelf() {
   const onEdit = useCallback((change: (shelf: Bookshelf) => Bookshelf) => {
     latest.current = editBookshelf(latest.current, change);
     setState(latest.current);
+  }, []);
+
+  /*
+   * 다른 창이 고치면 이 창도 따라갑니다. 따라가지 않으면 이 창에서 내보낸 파일에 저쪽에서 꽂은
+   * 책이 빠지는데, 사람은 그것을 온전한 사본으로 압니다. 이 창의 것이 저장되지 않은 상태면
+   * 화면에만 있는 책을 잃으므로 따라가지 않습니다. `storage` 는 고친 창에는 오지 않습니다.
+   */
+  useEffect(() => {
+    const follow = (event: StorageEvent) => {
+      if (event.key !== BOOKSHELF_KEY || !latest.current.saved) return;
+      const shelf = loadBookshelf();
+      if (shelf === null) return;
+      latest.current = { shelf, saved: true };
+      setState(latest.current);
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
   }, []);
 
   return { ...state, onEdit };

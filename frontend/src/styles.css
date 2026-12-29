@@ -2419,7 +2419,8 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--text); outline-o
     -2px 0 0 var(--text), 2px 0 0 var(--text), 0 -2px 0 var(--text), 0 2px 0 var(--text);
   transition: transform 0.15s steps(3);
 }
-.spine:focus-visible, .bookcase__room:focus-visible { outline: 3px solid var(--bg); outline-offset: 2px; z-index: 1; }
+/* 벽 색상 여섯이 전부 옅어서 흰 테두리는 묻힙니다. 먹색을 책등의 테두리와 띄워 두릅니다. */
+.spine:focus-visible, .bookcase__room:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; z-index: 1; }
 .spine__title {
   max-height: var(--room); overflow: hidden;
   writing-mode: vertical-rl; white-space: nowrap;
