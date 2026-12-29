@@ -9,7 +9,8 @@ import { editionLine } from '../domain/editionLabels';
  *
  * <p><b>눈에 보이는 자리에 있어야 합니다.</b> 책장이 길면 책등을 눌러도 카드가 화면 밖에 있을
  * 수 있어서, 넓은 화면에서는 왼쪽 칸째 붙여 두고 좁은 화면에서는 아래쪽에 붙여 둡니다
- * (`styles.css` 의 `.bookshelf__side`, `.outbook`).
+ * (`styles.css` 의 `.bookshelf__side`, `.outbook`). 아래쪽에 붙은 카드가 누른 책을 가리면
+ * `Bookshelf` 가 가려진 만큼 화면을 올립니다(`domain/pickedInView.ts`).
  */
 export function BookshelfOut({
   book,

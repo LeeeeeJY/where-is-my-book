@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { changeReadOn, shelve, takeOut } from '../domain/bookshelf';
 import type { Bookshelf as BookshelfData, ShelvedBook } from '../domain/bookshelf';
+import { glideTo } from '../domain/glide';
+import { liftToShow, restingBox } from '../domain/pickedInView';
 import { BookshelfAdd } from './BookshelfAdd';
 import { BookshelfCase } from './BookshelfCase';
 import { BookshelfKeep } from './BookshelfKeep';
@@ -8,7 +10,11 @@ import { BookshelfOut } from './BookshelfOut';
 import { keepFocus } from './keepFocus';
 
 /** 꺼내 든 책이거나, 방금 뺀 책이거나, 아무것도 없거나. 셋은 한자리에 서므로 함께 있지 않습니다. */
-type Held = { kind: 'none' } | { kind: 'picked'; id: string } | { kind: 'removed'; book: ShelvedBook };
+type Held =
+  | { kind: 'none' }
+  /** `pressed` 는 책장에서 책등을 눌러 꺼냈는지. 찾아서 방금 꽂은 책은 아닙니다. */
+  | { kind: 'picked'; id: string; pressed?: boolean }
+  | { kind: 'removed'; book: ShelvedBook };
 
 /**
  * 「내 책장」. 읽은 책을 찾아 읽은 해마다 놓인 선반에 꽂습니다.
@@ -34,10 +40,23 @@ export function Bookshelf({
     held.kind === 'picked' ? shelf.books.find((book) => book.id === held.id) : undefined;
 
   const main = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const focusPicked = () =>
     keepFocus(main.current?.querySelector<HTMLElement>('.spine[aria-pressed="true"]') ?? null);
   // 뺀 책을 되돌리면 누른 단추가 사라지므로 되살아난 책으로 초점을 옮깁니다.
   useEffect(focusPicked, [picked?.id]);
+
+  // 좁은 화면에서는 카드가 아래쪽에 붙어 방금 누른 책을 덮을 수 있습니다. 그때만 가려진 만큼
+  // 올립니다. 찾아서 꽂은 책에는 하지 않습니다. 보고 있던 검색 결과가 밀려나기 때문입니다.
+  useEffect(() => {
+    if (held.kind !== 'picked' || !held.pressed) return;
+    const lift = () => {
+      const spine = main.current?.querySelector<HTMLElement>('.spine[aria-pressed="true"]');
+      const card = side.current?.querySelector<HTMLElement>('.outbook');
+      return spine && card ? liftToShow(restingBox(spine), card.getBoundingClientRect()) : 0;
+    };
+    if (lift() > 0) return glideTo(() => window.scrollY + lift());
+  }, [held]);
 
   function close() {
     main.current
@@ -58,7 +77,7 @@ export function Bookshelf({
 
   return (
     <div className="bookshelf">
-      <div className="bookshelf__side">
+      <div className="bookshelf__side" ref={side}>
         <BookshelfAdd ref={search} books={shelf.books} onAdd={add} onUndo={remove} />
         {picked && (
           <BookshelfOut
@@ -96,7 +115,7 @@ export function Bookshelf({
         <BookshelfCase
           shelf={shelf}
           pickedId={picked?.id ?? null}
-          onPick={(id) => setHeld({ kind: 'picked', id })}
+          onPick={(id) => setHeld({ kind: 'picked', id, pressed: true })}
           onWall={(wall) => onEdit((now) => ({ ...now, wall }))}
           onAdd={() => search.current?.focus()}
         />
