@@ -84,10 +84,11 @@ body {
   margin: 0;
   color: var(--text);
   /*
-    **웹폰트를 받아 오지 않습니다.** 남의 도메인에서 글꼴을 받으면 방문자 주소가 그쪽으로
-    넘어가는데, 개인정보처리방침이 「저희 쪽으로 보내지 않습니다」라고 적어 둔 것과
-    어긋납니다. 그래서 기기에 있는 고딕을 그대로 씁니다. Pretendard 는 깔려 있는 기기에서만
-    쓰입니다.
+    **남의 도메인에서 글꼴을 받지 않습니다.** 받으면 방문자 주소가 그쪽으로 넘어가는데,
+    개인정보처리방침이 「저희 쪽으로 보내지 않습니다」라고 적어 둔 것과 어긋납니다. 그래서
+    기기에 있는 고딕을 그대로 씁니다. Pretendard 는 깔려 있는 기기에서만 쓰입니다. 우리
+    주소에서 내려 주는 글꼴은 「내 책장」의 책장 그림에 쓰는 도트 글꼴 한 벌뿐입니다(이 파일
+    맨 아래).
 
     **그래서 이 화면의 인상은 글꼴이 아니라 선과 점과 굵기에서 나와야 합니다.** 제목에만
     다른 글꼴을 얹는 방식으로 되돌리지 마세요. 없는 기기에서는 그 차이가 통째로 사라집니다.
@@ -131,9 +132,9 @@ body {
 .muted { color: var(--muted); }
 
 /*
-  ── 화면 전환: 노선 하나에 역 셋 ───────────────────────────────────────
+  ── 화면 전환: 노선 하나에 역 넷 ───────────────────────────────────────
 
-  **굵은 선 위에 역이 셋이고, 지금 있는 화면이 큰 역입니다.** 역은 `::before` 로 그리므로
+  **굵은 선 위에 역이 넷이고, 지금 있는 화면이 큰 역입니다.** 역은 `::before` 로 그리므로
   마크업은 여느 탭과 같습니다.
 
   **자리는 화면 폭에 따라 다릅니다**(아래 `.layout`). 넓은 화면에서는 두 칸 위를 가로질러
@@ -172,11 +173,11 @@ body {
 .tabs--mode .tab--active::before { width: 32px; height: 32px; border: 9px solid var(--text); }
 .tabs--mode .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 /*
-  좁은 화면에서는 역 셋이 폭을 셋으로 나눠 가집니다. 왼쪽에 몰아 두면 선의 오른쪽 절반이
+  좁은 화면에서는 역 넷이 폭을 넷으로 나눠 가집니다. 왼쪽에 몰아 두면 선의 오른쪽 절반이
   비어 「역이 더 있나」로 읽히고, 엄지가 닿는 자리도 한쪽으로 쏠립니다.
 */
 @media (max-width: 559px) {
-  .tabs.tabs--mode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-left: 0; }
+  .tabs.tabs--mode { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding-left: 0; }
   .tabs--mode .tab { align-items: center; font-size: 13px; min-height: 60px; }
 }
 
@@ -2237,4 +2238,217 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--text); outline-o
   .shelf-head__small {
     transition: none;
   }
+}
+
+/* ── 내 책장 ───────────────────────────────────────────────────────── */
+
+/*
+  **도트는 책장 판(`.bookcase`) 안에만 씁니다.** 찾기, 꺼낸 책, 제목, 기록 지키기는 여느
+  화면과 같은 생김새입니다. 글꼴도 책장 판 안의 글자에만 겁니다. 그 글자가 그려지기 전에는
+  브라우저가 파일을 받지 않으므로, 다른 탭만 쓰는 사람은 500KB 를 받지 않습니다. **다른
+  자리에 이 글꼴을 걸면 그 이점이 사라집니다.** 라이선스 글은 글꼴 파일 옆에 있습니다.
+*/
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('/fonts/Galmuri11.woff2') format('woff2');
+  font-display: swap;
+}
+
+/*
+  **넓은 화면의 「내 책장」은 도서관 선택 칸을 감추고 두 칸을 다 씁니다.** 책장과 무관한 칸이
+  왼쪽을 차지하기 때문입니다. **`display: none` 이 아니라 자리만 비우게 합니다.** 상자를
+  없애면 안쪽 목록을 훑어 내린 자리를 잃는 브라우저가 있어서, 다른 탭으로 돌아왔을 때
+  처음부터 다시 내려야 합니다. 폭은 격자가 주던 값 그대로여야 줄바꿈이 달라지지 않습니다.
+
+  좁은 화면에서는 감추지 않습니다. 탭 줄이 그 아래에 있어서, 감추면 탭을 누르는 순간 탭 줄이
+  위로 올라가 버립니다.
+*/
+@media (min-width: 860px) {
+  .layout--bookshelf > .picker { position: fixed; top: 24px; left: 0; width: 360px; visibility: hidden; }
+  .layout--bookshelf > .results-column { grid-column: 1 / -1; }
+}
+
+/*
+  좁은 화면은 찾기 → 책장 → 기록 지키기 → 꺼낸 책의 차례입니다. **격자가 아니라 flex 로
+  쌓습니다.** `sticky` 는 자기를 담은 상자를 벗어나지 못하는데, 격자에서는 그 상자가 제 칸
+  하나라 꺼낸 책이 화면 아래에 붙지 않습니다.
+*/
+.bookshelf { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.bookshelf__side { display: contents; }
+.bookshelf__main { order: 1; display: grid; gap: 18px; min-width: 0; }
+.bookshelf__main > .banner { margin: 0; }
+.bookshelf__title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+.bookshelf__note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+/* 아래에 틈을 두지 않습니다. 두면 카드 밑으로 지나가는 글자가 그 틈에 비칩니다. */
+.outbook { order: 2; position: sticky; bottom: 0; z-index: 2; }
+
+@media (min-width: 860px) {
+  /* 바깥 격자(`.layout`)와 같은 폭입니다. 탭을 바꿔도 오른쪽 칸이 같은 자리에서 시작합니다. */
+  .bookshelf {
+    display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 48px; align-items: start;
+  }
+  /*
+    도서관 선택 칸처럼 화면에 붙여 둡니다. 결과가 길면 **찾기 쪽만 안에서 구릅니다.** 칸을
+    통째로 굴리면 꺼낸 책이 결과 아래로 밀려나, 책등을 눌러도 보이지 않습니다.
+  */
+  .bookshelf__side {
+    position: sticky; top: 24px; max-height: calc(100vh - 48px); min-width: 0;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .addbook { flex: 0 1 auto; min-height: 120px; overflow-y: auto; scrollbar-width: thin; }
+  .outbook { flex: none; position: static; }
+}
+
+/* 스크롤하는 칸이라 입력 칸의 초점 테두리가 잘리지 않을 만큼 안쪽을 띄웁니다. */
+.addbook { min-width: 0; padding: 3px; margin: -3px; }
+.addbook .button { padding: 0 24px; }
+.addbook__list { list-style: none; margin: 14px 0 0; padding: 0; }
+.addbook__hit {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px;
+  padding: 14px 0; border-top: 2px solid var(--line);
+}
+.addbook__hit:last-child { border-bottom: 2px solid var(--line); }
+.addbook__cover { width: 44px; height: 64px; object-fit: cover; border-radius: 2px; background: var(--tile); }
+.addbook__body { grid-column: 2; min-width: 0; }
+.addbook__name { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.addbook__meta { margin: 0; font-size: 13px; color: var(--muted); }
+.addbook__act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; }
+.addbook__act .state { margin: 0; }
+.addbook > .chip, .addbook > .bookshelf__note { margin-top: 14px; }
+
+.outbook { padding: 16px; border-radius: 12px; background: var(--tile); }
+.outbook--removed { margin: 0; font-size: 14px; }
+.outbook__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.outbook__head h2 { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.5; color: var(--muted); }
+.outbook__book { display: flex; gap: 14px; margin-top: 10px; }
+.outbook__cover { flex: none; width: 64px; height: 92px; border-radius: 2px; overflow: hidden; }
+.outbook__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.outbook__body { min-width: 0; }
+.outbook__name { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.outbook__meta { margin: 0; font-size: 13px; color: var(--muted); }
+.outbook__when { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; }
+.outbook__when input {
+  min-height: 36px; padding: 4px 10px; font: inherit; font-weight: 700; color: var(--text);
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--field-line); border-radius: 8px; background: var(--surface);
+}
+.outbook__when input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.outbook > .chips { margin: 14px 0 0; }
+
+.bookcase-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.bookcase-head__tally { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.walls { display: flex; align-items: center; gap: 12px; padding: 4px; }
+.walls__label { font-size: 13px; font-weight: 700; }
+.walls__pick {
+  appearance: none; position: relative; width: 24px; height: 24px; padding: 0;
+  border: 1.5px solid var(--text); border-radius: 50%; cursor: pointer;
+}
+/* 보이는 것은 24px 이고 누르는 자리는 옆 단추와 맞닿는 36px 입니다. */
+.walls__pick::after { content: ''; position: absolute; inset: -7.5px; }
+.walls__pick[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.walls__pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+.keep .chips { margin-bottom: 0; }
+.keep .banner { margin: 12px 0 0; }
+
+/*
+  **책장 판.** 여기부터 도트입니다. 테두리는 번지지 않는 `box-shadow` 넷이라 모서리가 계단처럼
+  꺾입니다. 벽에는 32px 마다 4px 네모 점을 찍습니다. 아래의 색은 벽지와 나무와 종이의 색이고
+  이 그림 밖에서는 쓰지 않습니다.
+*/
+.bookcase {
+  margin: 18px 4px 4px; padding-bottom: 4px;
+  background-image: conic-gradient(at 4px 4px, transparent 270deg, rgba(21, 24, 29, 0.16) 0);
+  background-size: 32px 32px;
+  box-shadow: -4px 0 0 var(--text), 4px 0 0 var(--text), 0 -4px 0 var(--text), 0 4px 0 var(--text);
+}
+/*
+  한 줄은 책이 서는 184 와 선반 판이 놓이는 56 을 합친 **240 입니다.** 책등이 줄을 바꾸면
+  배경이 되풀이되어 선반도 한 줄 늘어납니다. 줄 사이(56), 아래 여백(56), 배경의 높이(240),
+  책등의 위 여백(`BookshelfCase` 의 184)은 함께 움직여야 합니다. 하나만 바꾸면 책이 선반에서
+  뜹니다.
+*/
+.bookcase__shelf {
+  position: relative; margin-top: 16px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 56px 4px;
+  padding: 0 clamp(10px, 2.5vw, 18px) 56px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 184px,
+    #2e1a12 184px 188px,
+    #b17a57 188px 192px,
+    #8f6044 192px 208px,
+    #5e3b2b 208px 216px,
+    #2e1a12 216px 220px,
+    transparent 220px 224px,
+    rgba(21, 24, 29, 0.16) 224px 232px,
+    transparent 232px 240px
+  );
+}
+.bookcase__plate {
+  position: absolute; left: 16px; top: 190px; padding: 2px 8px 0;
+  font-family: 'Galmuri11', sans-serif; font-size: 24px; line-height: 1; white-space: nowrap;
+  -webkit-font-smoothing: none;
+  color: var(--text); background: #f4f4f0;
+  box-shadow: -2px 0 0 var(--text), 2px 0 0 var(--text), 0 -2px 0 var(--text), 0 2px 0 var(--text);
+}
+.bookcase__room {
+  appearance: none; flex: none; display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 120px; margin: 64px 0 0 10px; padding: 0;
+  color: var(--text); background: rgba(244, 244, 240, 0.4);
+  border: 2px dashed var(--text); border-radius: 0; cursor: pointer;
+}
+.bookcase__room:hover { background: rgba(244, 244, 240, 0.75); }
+.bookcase__plant {
+  flex: none; margin: 132px 0 0 16px;
+  filter: drop-shadow(2px 0 0 var(--text)) drop-shadow(-2px 0 0 var(--text)) drop-shadow(0 -2px 0 var(--text));
+}
+
+/*
+  책등. 색과 폭과 높이와 제목이 쓸 높이(`--room`)는 `domain/bookSpine.ts` 가 정하고, 여기서는
+  모양 넷의 띠만 그립니다. 고른 책은 세 걸음으로 끊어 올라옵니다.
+*/
+.spine {
+  appearance: none; position: relative; flex: none;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 12px 0 0; border: 0; border-radius: 0; cursor: pointer;
+  color: var(--ink); background: var(--spine);
+  box-shadow:
+    inset 4px 0 0 rgba(255, 255, 255, 0.2), inset -4px 0 0 rgba(0, 0, 0, 0.22),
+    -2px 0 0 var(--text), 2px 0 0 var(--text), 0 -2px 0 var(--text), 0 2px 0 var(--text);
+  transition: transform 0.15s steps(3);
+}
+/* 벽 색상 여섯이 전부 옅어서 흰 테두리는 묻힙니다. 먹색을 책등의 테두리와 띄워 두릅니다. */
+.spine:focus-visible, .bookcase__room:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; z-index: 1; }
+.spine__title {
+  max-height: var(--room); overflow: hidden;
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-family: 'Galmuri11', sans-serif; font-size: 12px; line-height: 1; letter-spacing: 2px;
+  -webkit-font-smoothing: none;
+}
+.spine::before, .spine::after { content: ''; position: absolute; left: 4px; right: 4px; background: currentColor; }
+.spine--lines::before { bottom: 10px; height: 4px; opacity: 0.6; }
+.spine--lines::after { bottom: 18px; height: 2px; opacity: 0.6; }
+.spine--bands { padding-top: 22px; }
+.spine--bands::before { top: 8px; height: 6px; opacity: 0.45; }
+.spine--bands::after { bottom: 8px; height: 6px; opacity: 0.45; }
+.spine--label { padding-top: 14px; }
+.spine--label::before { bottom: 8px; height: 4px; opacity: 0.5; }
+.spine--label::after { content: none; }
+.spine--label .spine__title {
+  max-height: calc(var(--room) + 10px); padding: 5px 2px; color: var(--text); background: #f4f4f0;
+}
+.spine--block::before { bottom: 8px; height: 22px; opacity: 0.3; }
+.spine--block::after { bottom: 34px; height: 2px; opacity: 0.6; }
+
+.spine[aria-pressed='true'] { transform: translateY(-16px); }
+/* 서표. 서가의 짚어 둔 책과 같은 뜻이라 같은 색(`--mark`)을 씁니다. */
+.spine__mark {
+  position: absolute; top: -20px; left: 50%; width: 10px; height: 28px; margin-left: -5px;
+  background: var(--mark);
+  box-shadow: -2px 0 0 var(--text), 2px 0 0 var(--text), 0 -2px 0 var(--text), 0 2px 0 var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine { transition: none; }
 }
