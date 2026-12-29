@@ -65,13 +65,14 @@ function numberOf(id: string): number {
  *
  * <p>설계 문서는 한글 14, 그 밖 9 로 어림했는데 브라우저에서 재 보니 한글은 16, 라틴은 5~12
  * 였습니다(2026-12-29). 세로쓰기에서 서 있는 글자의 길이는 글자 크기 12 가 아니라 글꼴의
- * 위아래 높이 14 에서 나옵니다. 짧게 어림하면 제목이 글자 가운데에서 잘립니다. 라틴 문자와
- * 숫자는 눕고, 그 밖의 글자(한글, 한자, 가나, 따옴표, 기호)는 섭니다.
+ * 위아래 높이 14 에서 나옵니다. 짧게 어림하면 제목이 글자 가운데에서 잘립니다. 아스키
+ * 글자는 눕고, 그 밖(한글, 한자, 가나, 따옴표, 기호)은 거의 다 섭니다. 눕는 것이 섞여 있어도
+ * 16 을 넘지 않습니다.
  */
 export function advanceOf(char: string): number {
   if (char === ' ') return 7;
-  if (char.codePointAt(0)! > 0xff) return 16;
-  if ('%@MWmw©®Æ'.includes(char)) return 13;
+  if (char.codePointAt(0)! > 0x7f) return 16;
+  if ('%@MWmw'.includes(char)) return 12;
   return 'CGOQU'.includes(char) ? 11 : 10;
 }
 

@@ -75,11 +75,19 @@ type Checked = { key: string; facts: Map<number, HoldingFacts> };
 export function BookSearch({
   libraries,
   selected,
+  startTitle = null,
+  onStarted,
 }: {
   libraries: readonly Library[];
   selected: ReadonlySet<string>;
+  /** 「내 책장」에서 넘어온 검색어. 있으면 열리자마자 이 제목으로 검색을 돌립니다. */
+  startTitle?: string | null;
+  /** 넘어온 검색어를 썼다고 알립니다. 다른 탭에 다녀왔을 때 다시 검색하지 않게 합니다. */
+  onStarted?: () => void;
 }) {
-  const [criteria, setCriteria] = useState<SearchCriteria>(EMPTY_CRITERIA);
+  const [criteria, setCriteria] = useState<SearchCriteria>(() =>
+    startTitle === null ? EMPTY_CRITERIA : { ...EMPTY_CRITERIA, title: startTitle },
+  );
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** 지금까지 펼쳐 보인 저작 수. 「더 보기」가 이것을 늘립니다. */
   const [shown, setShown] = useState(PAGE);
@@ -184,8 +192,22 @@ export function BookSearch({
     return map;
   }, [libraries]);
 
-  async function submit(event: React.FormEvent) {
+  function submit(event: React.FormEvent) {
     event.preventDefault();
+    void search();
+  }
+
+  // 개발 모드의 StrictMode 는 이 효과를 두 번 돌립니다. 표시해 두지 않으면 두 번 부릅니다.
+  const started = useRef(false);
+  useEffect(() => {
+    if (startTitle === null || started.current) return;
+    started.current = true;
+    onStarted?.();
+    void search();
+    // 열릴 때 한 번만 돌립니다. 그때의 `criteria` 가 곧 넘어온 검색어입니다.
+  }, []);
+
+  async function search() {
     if (!hasCriteria(criteria)) return;
 
     setState({ kind: 'searching' });

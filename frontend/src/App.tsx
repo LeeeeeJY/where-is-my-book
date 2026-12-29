@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiUnavailable, fetchLibraries } from './api';
 import { BookSearch } from './components/BookSearch';
+import { Bookshelf } from './components/Bookshelf';
 import { Shelf } from './components/Shelf';
 import { BrandMark } from './components/Brand';
 import { MultiCheck } from './components/MultiCheck';
 import { LibraryPicker } from './components/LibraryPicker';
+import { useBookshelf } from './components/useBookshelf';
 import { SAMPLE_LIBRARIES } from './data/sampleLibraries';
 import { loadSelection, saveSelection } from './domain/selectionStorage';
 import { paramsToSelection, selectionToParams } from './domain/selectionUrl';
@@ -19,13 +21,17 @@ import type { Library, UserPosition } from './domain/types';
 const INITIAL_SEARCH = window.location.search;
 
 /**
- * 화면 셋. 노선 위에 역으로 놓입니다. 차례가 곧 역의 차례입니다.
+ * 화면 넷. 노선 위에 역으로 놓입니다. 차례가 곧 역의 차례입니다. 늘리거나 줄이면 좁은
+ * 화면의 칸 수(`styles.css` 의 `.tabs.tabs--mode`)도 함께 고치세요.
  */
 const MODES = [
   ['single', '한 권 검색'],
   ['multi', '여러 권 검색'],
   ['shelf', '서가'],
+  ['bookshelf', '내 책장'],
 ] as const;
+
+type Mode = (typeof MODES)[number][0];
 
 type Catalog =
   | { kind: 'loading' }
@@ -48,12 +54,33 @@ export default function App() {
    * **서가를 셋째 탭에 둡니다.** 검색하러 온 사람에게는 검색 칸만 보이는 편이 낫고,
    * 서가는 애초에 다른 행동이라 들어오는 문을 따로 두는 것이 맞습니다.
    */
-  const [mode, setMode] = useState<'single' | 'multi' | 'shelf'>('single');
+  const [mode, setMode] = useState<Mode>('single');
   /**
    * 「내 주변」에서 잡은 위치. 도서관 선택 칸이 잡고 여러 권 검색이 거리를 재는 데 씁니다.
    * 한쪽 컴포넌트 안에 두면 다른 쪽이 볼 수 없어 여기에 올려 둡니다.
    */
   const [position, setPosition] = useState<UserPosition | null>(null);
+  /*
+   * **책장은 탭 안이 아니라 여기에 둡니다.** 탭을 옮기면 그 화면은 사라집니다. 기기에 적지
+   * 못하는 브라우저에서는 화면이 들고 있는 것이 유일한 기록이라, 탭 안에 두면 서가에 한 번
+   * 다녀온 것만으로 꽂은 책을 잃습니다.
+   */
+  const bookshelf = useBookshelf();
+  /** 「내 책장」에서 한 권 검색으로 넘기는 검색어. 검색이 시작되면 비웁니다. */
+  const [startTitle, setStartTitle] = useState<string | null>(null);
+  const modeTabs = useRef<HTMLElement>(null);
+
+  /*
+   * 책장 아래쪽에서 눌렀으므로 그대로 두면 새 화면의 한가운데나 아래에 서게 됩니다. 누른
+   * 단추도 사라져 키보드가 갈 곳을 잃습니다. 그래서 탭 줄로 데려오고 탭에 포커스를 줍니다.
+   */
+  useEffect(() => {
+    if (startTitle === null) return;
+    modeTabs.current?.scrollIntoView({ block: 'start' });
+    modeTabs.current
+      ?.querySelector<HTMLElement>('[aria-selected="true"]')
+      ?.focus({ preventScroll: true });
+  }, [startTitle]);
 
   useEffect(() => {
     let cancelled = false;
@@ -148,7 +175,7 @@ export default function App() {
       {catalog.kind === 'loading' ? (
         <p className="muted">도서관 목록을 받는 중입니다.</p>
       ) : (
-        <main className="layout">
+        <main className={mode === 'bookshelf' ? 'layout layout--bookshelf' : 'layout'}>
           <LibraryPicker
             libraries={libraries}
             selected={selected}
@@ -158,7 +185,7 @@ export default function App() {
           />
 
           {/*
-            **화면 전환은 선 하나에 역 셋이고, 격자의 한 칸입니다.** 넓은 화면에서는 두 칸
+            **화면 전환은 선 하나에 역 넷이고, 격자의 한 칸입니다.** 넓은 화면에서는 두 칸
             위를 가로지르는 첫 줄에 서고, 좁은 화면에서는 DOM 순서 그대로 도서관 선택과
             내용 사이에 섭니다. 자리는 CSS 가 정하고 여기에는 한 벌만 둡니다.
 
@@ -167,7 +194,7 @@ export default function App() {
             탭이 도서관 선택 칸 위에 있으면 화면을 바꿀 때마다 그 칸을 통째로 거슬러
             올라가야 합니다. 실제로 그렇게 불편하다는 말을 들었습니다.
           */}
-          <nav className="tabs tabs--mode" role="tablist" aria-label="화면 전환">
+          <nav ref={modeTabs} className="tabs tabs--mode" role="tablist" aria-label="화면 전환">
             {MODES.map(([key, label]) => (
               <button
                 key={key}
@@ -182,7 +209,14 @@ export default function App() {
           </nav>
 
           <div className="results-column">
-            {mode === 'single' && <BookSearch libraries={libraries} selected={selected} />}
+            {mode === 'single' && (
+              <BookSearch
+                libraries={libraries}
+                selected={selected}
+                startTitle={startTitle}
+                onStarted={() => setStartTitle(null)}
+              />
+            )}
             {mode === 'multi' && (
               <MultiCheck libraries={libraries} selected={selected} position={position} />
             )}
@@ -196,6 +230,15 @@ export default function App() {
               81px 보다 두 배 넓습니다.
             */}
             {mode === 'shelf' && <Shelf libraries={libraries} selected={selected} />}
+            {mode === 'bookshelf' && (
+              <Bookshelf
+                {...bookshelf}
+                onFindLibraries={(title) => {
+                  setStartTitle(title);
+                  setMode('single');
+                }}
+              />
+            )}
           </div>
         </main>
       )}
